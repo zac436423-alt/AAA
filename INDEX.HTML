@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海关申报要素查询工具</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        h1 { color: #004085; border-bottom: 2px solid #004085; padding-bottom: 10px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        .input-group input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        .input-group button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; transition: background-color 0.3s; }
+        .input-group button:hover { background-color: #0056b3; }
+        #result { margin-top: 20px; border: 1px solid #dee2e6; border-radius: 4px; padding: 15px; background-color: #e9ecef; }
+        #result h3 { color: #004085; margin-top: 0; }
+        .element-list { list-style: none; padding: 0; }
+        .element-list li { margin-bottom: 8px; padding: 8px; background-color: #fff; border-left: 4px solid #007bff; }
+        .disclaimer { color: #dc3545; margin-top: 20px; font-size: 0.9em; padding: 10px; border: 1px dashed #dc3545; background-color: #f8d7da; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 海关申报要素查询工具</h1>
+    
+    <div class="input-group">
+        <label for="searchQuery">输入产品名称或海关编码 (HS Code)：</label>
+        <input type="text" id="searchQuery" placeholder="例如：8517709000 或 手机零件">
+        <button onclick="getDeclarationElements()">查询申报要素</button>
+    </div>
+
+    <div id="result">
+        <h3>查询结果</h3>
+        <p>请在上方输入框中输入内容并点击“查询”按钮。</p>
+    </div>
+
+    <div class="disclaimer">
+        **重要提示：** 本代码仅为前端演示框架。其中的查询数据是**本地模拟数据**。
+        如需获取**准确**、**实时**的申报要素，您需要连接到**付费的第三方海关数据API**，并将 `getDeclarationElements()` 函数中的查询逻辑替换为真实的 API 调用。
+    </div>
+</div>
+
+<script>
+    // **注意：这个数据是本地模拟的，并非实时海关数据！**
+    // 真实项目中，此数据应通过API获取。
+    const MOCK_DATA = {
+        "8517709000": {
+            "name": "其他电话机或人声、图像或其他数据传输或接收装置用零件",
+            "elements": [
+                "1: 品名 (中文及英文)",
+                "2: 用途 (例如：用于智能手机的电路板)",
+                "3: 品牌 (中文及英文名称)",
+                "4: 型号 (详细型号)",
+                "5: 材质 (例如：塑料外壳、金属连接件)",
+                "6: GTIN (全球贸易项目代码，如有)",
+                "7: 其他 (如适用：是否成套散件、是否涉及无线功能等)"
+            ]
+        },
+        "9018909090": {
+            "name": "其他医疗、外科或兽医用仪器及器具",
+            "elements": [
+                "1: 品名 (中文及英文)",
+                "2: 用途 (例如：手术用一次性刀片)",
+                "3: 品牌 (中文及英文名称)",
+                "4: 型号 (规格)",
+                "5: 材质 (例如：不锈钢、医用级塑料)",
+                "6: 生产厂商 (注册信息)",
+                "7: 医疗器械注册证编号 (如有)"
+            ]
+        },
+        "手机零件": {
+            "code": "8517709000",
+            "elements": [
+                "1: 品名 (中文及英文)",
+                "2: 用途 (例如：用于智能手机的电路板)",
+                "3: 品牌 (中文及英文名称)",
+                "4: 型号 (详细型号)",
+                "5: 材质 (例如：塑料外壳、金属连接件)",
+                "6: GTIN (全球贸易项目代码，如有)",
+                "7: 其他 (如适用：是否成套散件、是否涉及无线功能等)"
+            ]
+        },
+        // 更多数据...
+    };
+
+    function getDeclarationElements() {
+        const query = document.getElementById('searchQuery').value.trim();
+        const resultDiv = document.getElementById('result');
+
+        if (!query) {
+            resultDiv.innerHTML = '<h3>查询结果</h3><p style="color:red;">请输入产品名称或海关编码进行查询。</p>';
+            return;
+        }
+
+        // 统一查询键为大写并移除空格
+        const key = query.toUpperCase().replace(/\s/g, '');
+        let data = MOCK_DATA[key] || {};
+        
+        // 尝试通过名称查找编码
+        if (!data.elements) {
+            for (const itemKey in MOCK_DATA) {
+                if (itemKey.includes(key)) {
+                    data = MOCK_DATA[itemKey];
+                    break;
+                }
+            }
+        }
+
+
+        // **!!! 核心逻辑替换区 !!!**
+        // ---
+        // **如果您使用API，请将上面的本地数据查找逻辑替换为以下API调用：**
+        /*
+        fetch('您的海关数据API地址?query=' + encodeURIComponent(query))
+            .then(response => response.json())
+            .then(apiData => {
+                // apiData 应包含申报要素列表
+                displayResult(apiData); 
+            })
+            .catch(error => {
+                resultDiv.innerHTML = '<h3>查询失败</h3><p style="color:red;">API请求出错，请检查网络或API配置。</p>';
+                console.error('API Error:', error);
+            });
+        return; // API模式下，跳过本地显示
+        */
+        // ---
+
+        // 本地模拟数据显示
+        displayResult(data, query);
+    }
+    
+    function displayResult(data, originalQuery) {
+        const resultDiv = document.getElementById('result');
+        let html = '<h3>查询结果</h3>';
+
+        if (data && data.elements && data.elements.length > 0) {
+            const code = data.code || (originalQuery.length === 10 && !isNaN(originalQuery) ? originalQuery : '无');
+            const name = data.name || originalQuery;
+
+            html += `<p>查询项: **${name}** (编码: **${code}**)</p>`;
+            html += `<p>以下是该商品所需申报要素：</p>`;
+            html += '<ul class="element-list">';
+            data.elements.forEach(element => {
+                html += `<li>${element}</li>`;
+            });
+            html += '</ul>';
+        } else {
+            html += `<p style="color:orange;">抱歉，未能查询到 **${originalQuery}** 的申报要素信息。</p>`;
+            html += `<p style="color:orange;">请核对海关编码是否正确，或尝试更精确的产品名称。</p>`;
+        }
+
+        resultDiv.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>
